@@ -1,0 +1,51 @@
+# Heterogeneous operators, aligned so each sits in a controllable CPU+MEM range at its
+# base instance count under typical load. base_instances scale with UE population (as real
+# deployments do). Load spikes + anomalies push them toward the danger bands -> scaling needed.
+# CPU = signaling-processing load; MEMORY = UE-context population.
+
+operators:
+  - name: Op-A            # national, large population -> memory-conscious, more base instances
+    num_ues: 300000
+    service_mix: {eMBB: 0.70, mMTC: 0.20, URLLC: 0.10}
+    base_instances: 3
+    vcpus_per_amf: 8
+    event_rates: {reg_flood: 3, latency_surge: 3, handover_storm: 2, context_surge: 2, instance_fail: 2}
+
+  - name: Op-B            # urban, eMBB+URLLC, handover-heavy
+    num_ues: 200000
+    service_mix: {eMBB: 0.80, mMTC: 0.05, URLLC: 0.15}
+    base_instances: 2
+    vcpus_per_amf: 8
+    event_rates: {reg_flood: 1, latency_surge: 3, handover_storm: 4, context_surge: 1, instance_fail: 1}
+
+  - name: Op-C            # IoT MVNO, mMTC-heavy (low mem/UE but flood-prone signaling)
+    num_ues: 250000
+    service_mix: {eMBB: 0.10, mMTC: 0.85, URLLC: 0.05}
+    base_instances: 2
+    vcpus_per_amf: 8
+    event_rates: {reg_flood: 8, latency_surge: 1, handover_storm: 1, context_surge: 0.5, instance_fail: 1}
+
+  - name: Op-D            # industrial, URLLC-heavy (high mem/UE), smaller population
+    num_ues: 180000
+    service_mix: {eMBB: 0.15, mMTC: 0.05, URLLC: 0.80}
+    base_instances: 2
+    vcpus_per_amf: 8
+    event_rates: {reg_flood: 0.5, latency_surge: 3, handover_storm: 1, context_surge: 6, instance_fail: 1}
+
+  - name: Op-E            # rural/regional, eMBB-heavy, smaller population (flood blind spot)
+    num_ues: 120000
+    service_mix: {eMBB: 0.85, mMTC: 0.05, URLLC: 0.10}
+    base_instances: 2
+    vcpus_per_amf: 8
+    event_rates: {reg_flood: 0.5, latency_surge: 2, handover_storm: 1, context_surge: 1, instance_fail: 1}
+
+env_cfg:
+  n_steps: 96
+  peak_bh: 180
+  theta_mean: 0.72
+  kappa: 0.40
+  w_deg: 6.0
+  w_out: 100.0
+  w_sla: 3.0
+  w_cap: 1.2
+  c_act: 0.1
