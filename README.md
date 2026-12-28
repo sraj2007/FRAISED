@@ -1,4 +1,4 @@
-# FRAISED — Supplementary Material
+# FRAISED - Supplementary Material
 
 **Federated Reinforcement Learning for AMF Instance Scaling via Ensemble Distillation (FRAISED)**
 
